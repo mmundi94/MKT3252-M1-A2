@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Channel Mix Builder · MKT3252</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --yellow:#FFE500;
+  --yellow-light:#FFFDE7;
+  --yellow-mid:#FFF9C4;
+  --black:#111111;
+  --white:#ffffff;
+  --off-white:#FAFAFA;
+  --gray-100:#F4F4F4;
+  --gray-200:#E8E8E8;
+  --gray-300:#D0D0D0;
+  --gray-400:#999999;
+  --gray-600:#555555;
+  --gray-800:#333333;
+  --b2c:#EFF6FF;
+  --b2c-border:#BFDBFE;
+  --b2c-text:#1D4ED8;
+  --b2b:#F0FDF4;
+  --b2b-border:#BBF7D0;
+  --b2b-text:#15803D;
+  --green:#16A34A;
+  --green-bg:#F0FDF4;
+  --green-border:#86EFAC;
+  --orange:#EA580C;
+  --orange-bg:#FFF7ED;
+  --orange-border:#FDBA74;
+  --red:#DC2626;
+  --red-bg:#FFF1F2;
+  --red-border:#FCA5A5;
+  --r:10px;
+  --r-sm:6px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 4px 12px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 40px rgba(0,0,0,.12);
+}
+
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  background:var(--gray-100);
+  color:var(--black);
+  min-height:100vh;
+  font-size:15px;
+  line-height:1.6;
+}
+
+/* ─── NAV ─── */
+nav{
+  background:var(--white);
+  border-bottom:1px solid var(--gray-200);
+  padding:0 24px;
+  height:52px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;
+  top:0;
+  z-index:200;
+}
+.nav-left{display:flex;align-items:center;gap:10px}
+.nav-wordmark{font-size:13px;font-weight:800;color:var(--black);letter-spacing:.02em}
+.nav-sep{width:1px;height:16px;background:var(--gray-200)}
+.nav-course{font-size:12px;color:var(--gray-400);font-weight:500}
+.nav-badge{
+  font-size:11px;font-weight:700;
+  background:var(--yellow);color:var(--black);
+  padding:3px 10px;border-radius:20px;letter-spacing:.04em;
+}
+
+/* ─── HERO STRIP ─── */
+.hero-strip{
+  background:var(--black);
+  padding:28px 24px 24px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:20px;
+  flex-wrap:wrap;
+}
+.hs-left{}
+.hs-eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gray-400);margin-bottom:6px}
+.hs-title{font-size:clamp(20px,3.5vw,28px);font-weight:900;color:var(--white);line-height:1.15;margin-bottom:6px}
+.hs-title em{color:var(--yellow);font-style:normal}
+.hs-desc{font-size:13px;color:#777;max-width:520px;line-height:1.6}
+.hs-right{display:flex;gap:16px;flex-shrink:0}
+.hs-stat{text-align:right}
+.hs-stat-num{font-size:28px;font-weight:900;color:var(--yellow);line-height:1}
+.hs-stat-label{font-size:10px;color:#666;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+
+/* ─── WORKSPACE ─── */
+.workspace{
+  display:grid;
+  grid-template-columns:300px 1fr;
+  gap:20px;
+  padding:20px;
+  max-width:1200px;
+  margin:0 auto;
+  align-items:start;
+}
+@media(max-width:800px){
+  .workspace{grid-template-columns:1fr;padding:14px}
+  .sidebar{position:static!important}
+}
+
+/* ─── SIDEBAR ─── */
+.sidebar{
+  position:sticky;
+  top:72px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.card{
+  background:var(--white);
+  border-radius:var(--r);
+  border:1.5px solid var(--gray-200);
+  overflow:hidden;
+}
+.card-head{
+  padding:12px 16px;
+  border-bottom:1.5px solid var(--gray-100);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.card-step{
+  width:22px;height:22px;
+  border-radius:50%;
+  background:var(--yellow);
+  color:var(--black);
+  font-size:11px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.card-step.done{background:var(--black);color:var(--yellow)}
+.card-head-label{font-size:12px;font-weight:700;color:var(--black);letter-spacing:.02em}
+.card-body{padding:14px 16px}
+
+/* scenario cards */
+.sc-opt{
+  border:1.5px solid var(--gray-200);
+  border-radius:var(--r-sm);
+  padding:12px 14px;
+  cursor:pointer;
+  transition:all .18s ease;
+  margin-bottom:8px;
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  background:var(--white);
+}
+.sc-opt:last-child{margin-bottom:0}
+.sc-opt:hover{border-color:var(--black)}
+.sc-opt.selected{border-color:var(--black);background:var(--yellow-light)}
+.sc-radio{
+  width:18px;height:18px;
+  border-radius:50%;
+  border:2px solid var(--gray-300);
+  flex-shrink:0;
+  margin-top:2px;
+  transition:all .18s;
+  position:relative;
+}
+.sc-opt.selected .sc-radio{border-color:var(--black);background:var(--yellow)}
+.sc-opt.selected .sc-radio::after{
+  content:'';position:absolute;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  width:6px;height:6px;border-radius:50%;background:var(--black);
+}
+.sc-opt-title{font-size:13px;font-weight:700;color:var(--black);margin-bottom:2px;line-height:1.3}
+.sc-opt-desc{font-size:11px;color:var(--gray-600);line-height:1.5}
+
+/* distribution options */
+.dist-opts{display:flex;flex-direction:column;gap:6px}
+.dist-opt{
+  border:1.5px solid var(--gray-200);
+  border-radius:var(--r-sm);
+  padding:10px 12px;
+  cursor:pointer;
+  transition:all .18s;
+  display:flex;align-items:center;gap:10px;
+  background:var(--white);
+}
+.dist-opt:hover{border-color:var(--black)}
+.dist-opt.selected{border-color:var(--black);background:var(--yellow-light)}
+.dist-dot{
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid var(--gray-300);
+  flex-shrink:0;transition:all .18s;
+  position:relative;
+}
+.dist-opt.selected .dist-dot{border-color:var(--black);background:var(--yellow)}
+.dist-opt.selected .dist-dot::after{
+  content:'';position:absolute;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  width:5px;height:5px;border-radius:50%;background:var(--black);
+}
+.dist-opt-name{font-size:13px;font-weight:600;color:var(--black);line-height:1}
+.dist-opt-hint{font-size:11px;color:var(--gray-400);margin-top:1px}
+
+/* mix tray */
+.mix-counter{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:10px;
+}
+.mix-count-label{font-size:12px;font-weight:600;color:var(--gray-600)}
+.mix-count-num{
+  font-size:13px;font-weight:800;color:var(--black);
+  background:var(--yellow);
+  padding:2px 8px;border-radius:20px;
+}
+.mix-slots{display:flex;flex-direction:column;gap:6px}
+.mix-slot{
+  border:1.5px dashed var(--gray-200);
+  border-radius:var(--r-sm);
+  padding:9px 12px;
+  font-size:12px;
+  color:var(--gray-400);
+  min-height:38px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;
+  transition:all .18s;
+}
+.mix-slot.filled{
+  border-style:solid;
+  border-color:var(--gray-300);
+  background:var(--gray-100);
+  color:var(--black);
+  font-weight:600;
+}
+.mix-slot-x{
+  width:18px;height:18px;
+  border-radius:50%;
+  background:var(--gray-200);
+  border:none;cursor:pointer;
+  font-size:10px;color:var(--gray-600);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  transition:all .18s;
+}
+.mix-slot-x:hover{background:var(--black);color:var(--white)}
+.mix-slot-tag{
+  font-size:10px;padding:1px 6px;border-radius:20px;
+  font-weight:600;flex-shrink:0;
+}
+.tag-b2c{background:var(--b2c);color:var(--b2c-text)}
+.tag-b2b{background:var(--b2b);color:var(--b2b-text)}
+
+/* submit button */
+.btn-submit{
+  width:100%;
+  padding:13px;
+  background:var(--yellow);
+  color:var(--black);
+  font-size:14px;
+  font-weight:800;
+  border:none;border-radius:var(--r-sm);
+  cursor:pointer;
+  transition:all .2s;
+  letter-spacing:.01em;
+}
+.btn-submit:hover:not(:disabled){
+  background:#f0d800;
+  box-shadow:0 4px 14px rgba(255,229,0,.4);
+  transform:translateY(-1px);
+}
+.btn-submit:disabled{
+  background:var(--gray-200);
+  color:var(--gray-400);
+  cursor:not-allowed;
+  transform:none;
+}
+.submit-hint{font-size:11px;color:var(--gray-400);text-align:center;margin-top:8px;line-height:1.5}
+
+/* ─── MAIN AREA ─── */
+.main-area{display:flex;flex-direction:column;gap:20px}
+
+/* instruction strip */
+.instr-strip{
+  background:var(--white);
+  border-radius:var(--r);
+  border:1.5px solid var(--gray-200);
+  padding:14px 18px;
+  display:flex;align-items:flex-start;gap:12px;
+}
+.instr-icon{
+  width:32px;height:32px;
+  background:var(--yellow);
+  border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+.instr-text{font-size:13px;color:var(--gray-800);line-height:1.65}
+.instr-text strong{color:var(--black)}
+
+/* channel section */
+.ch-section{
+  background:var(--white);
+  border-radius:var(--r);
+  border:1.5px solid var(--gray-200);
+  overflow:hidden;
+}
+.ch-section-head{
+  padding:14px 18px;
+  border-bottom:1.5px solid var(--gray-100);
+  display:flex;align-items:center;gap:10px;
+}
+.ch-section-badge{
+  font-size:11px;font-weight:700;
+  padding:3px 10px;border-radius:20px;
+  letter-spacing:.04em;
+}
+.badge-b2c{background:var(--b2c);color:var(--b2c-text)}
+.badge-b2b{background:var(--b2b);color:var(--b2b-text)}
+.ch-section-title{font-size:13px;font-weight:700;color:var(--black)}
+.ch-section-desc{font-size:12px;color:var(--gray-400);margin-left:auto}
+
+.ch-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+  gap:10px;
+  padding:16px 18px;
+}
+
+/* channel tiles */
+.ch-tile{
+  border:1.5px solid var(--gray-200);
+  border-radius:var(--r-sm);
+  padding:12px 12px 10px;
+  cursor:pointer;
+  transition:all .18s;
+  position:relative;
+  background:var(--white);
+  text-align:center;
+}
+.ch-tile:hover:not(.disabled-tile){
+  border-color:var(--black);
+  box-shadow:var(--shadow);
+  transform:translateY(-2px);
+}
+.ch-tile.selected{
+  border-color:var(--black);
+  background:var(--yellow);
+}
+.ch-tile.disabled-tile{cursor:not-allowed;opacity:.45}
+.ch-tile-icon{font-size:22px;display:block;margin-bottom:6px;line-height:1}
+.ch-tile-name{font-size:12px;font-weight:700;color:var(--black);line-height:1.35}
+.ch-tile-check{
+  position:absolute;top:6px;right:6px;
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--black);
+  color:var(--yellow);
+  font-size:9px;font-weight:900;
+  display:none;align-items:center;justify-content:center;
+}
+.ch-tile.selected .ch-tile-check{display:flex}
+.ch-tile.selected .ch-tile-name{color:var(--black)}
+
+/* ─── RESULTS ─── */
+.results-panel{
+  display:none;
+  flex-direction:column;
+  gap:16px;
+  animation:fadeUp .35s ease;
+}
+.results-panel.show{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.result-header{
+  padding:22px 20px;
+  border-radius:var(--r);
+  border:2px solid;
+  display:flex;gap:16px;align-items:flex-start;
+}
+.result-header.good{border-color:var(--green-border);background:var(--green-bg)}
+.result-header.ok{border-color:var(--orange-border);background:var(--orange-bg)}
+.result-header.off{border-color:var(--red-border);background:var(--red-bg)}
+.rh-badge{
+  width:42px;height:42px;flex-shrink:0;
+  border-radius:50%;
+  font-size:20px;
+  display:flex;align-items:center;justify-content:center;
+}
+.good .rh-badge{background:#DCFCE7}
+.ok .rh-badge{background:#FFEDD5}
+.off .rh-badge{background:#FEE2E2}
+.rh-content{}
+.rh-verdict{font-size:16px;font-weight:800;color:var(--black);margin-bottom:6px}
+.rh-body{font-size:13px;color:var(--gray-800);line-height:1.7}
+.rh-body strong{color:var(--black)}
+
+/* breakdown grid */
+.breakdown-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:12px;
+}
+.breakdown-card{
+  background:var(--white);
+  border:1.5px solid var(--gray-200);
+  border-radius:var(--r);
+  padding:16px;
+  position:relative;
+  overflow:hidden;
+}
+.breakdown-card::before{
+  content:'';position:absolute;
+  top:0;left:0;width:100%;height:3px;
+}
+.bc-dist::before{background:var(--yellow)}
+.bc-mix::before{background:var(--b2c-text)}
+.bc-funnel::before{background:var(--b2b-text)}
+.bc-label{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-400);margin-bottom:6px}
+.bc-value{font-size:13px;font-weight:700;color:var(--black);margin-bottom:6px}
+.bc-note{font-size:12px;color:var(--gray-600);line-height:1.55}
+.bc-icon{font-size:22px;margin-bottom:8px;display:block}
+
+/* channel evaluation table */
+.eval-table{
+  background:var(--white);
+  border:1.5px solid var(--gray-200);
+  border-radius:var(--r);
+  overflow:hidden;
+}
+.eval-head{
+  display:grid;
+  grid-template-columns:1fr 80px 80px 80px;
+  background:var(--gray-100);
+  padding:10px 16px;
+  font-size:11px;font-weight:700;color:var(--gray-600);letter-spacing:.06em;text-transform:uppercase;
+  gap:8px;
+}
+.eval-row{
+  display:grid;
+  grid-template-columns:1fr 80px 80px 80px;
+  padding:10px 16px;
+  border-top:1px solid var(--gray-100);
+  font-size:13px;gap:8px;align-items:center;
+}
+.eval-row:hover{background:var(--gray-100)}
+.er-name{font-weight:600;color:var(--black);display:flex;align-items:center;gap:6px}
+.er-name .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-good{background:var(--green)}
+.dot-ok{background:var(--orange)}
+.dot-off{background:var(--red)}
+.er-fit,.er-stage,.er-role{font-size:12px;color:var(--gray-600)}
+.fit-pill{
+  font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;
+  display:inline-block;
+}
+.fit-strong{background:var(--green-bg);color:var(--green)}
+.fit-weak{background:var(--red-bg);color:var(--red)}
+.fit-ok{background:var(--orange-bg);color:var(--orange)}
+
+/* reflection */
+.reflection-card{
+  background:var(--white);
+  border:1.5px solid var(--gray-200);
+  border-radius:var(--r);
+  padding:20px;
+}
+.ref-head{
+  display:flex;align-items:center;gap:10px;margin-bottom:14px;
+}
+.ref-icon{
+  width:32px;height:32px;
+  border-radius:var(--r-sm);
+  background:var(--yellow);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+.ref-label{font-size:14px;font-weight:700;color:var(--black);line-height:1.3}
+.ref-prompt{font-size:13px;color:var(--gray-800);margin-bottom:12px;line-height:1.65;padding:12px 14px;background:var(--yellow-light);border-radius:var(--r-sm);border-left:3px solid var(--yellow)}
+textarea{
+  width:100%;
+  border:1.5px solid var(--gray-200);
+  border-radius:var(--r-sm);
+  padding:12px 14px;
+  font-size:13px;
+  font-family:inherit;
+  color:var(--black);
+  resize:vertical;
+  min-height:90px;
+  line-height:1.6;
+  background:var(--off-white);
+  transition:border-color .18s;
+}
+textarea:focus{outline:none;border-color:var(--black);background:var(--white)}
+.ref-actions{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.btn-save{
+  padding:9px 20px;
+  background:var(--yellow);color:var(--black);
+  font-size:13px;font-weight:700;
+  border:none;border-radius:var(--r-sm);
+  cursor:pointer;transition:all .18s;
+}
+.btn-save:hover{background:#f0d800;transform:translateY(-1px)}
+.ref-saved{
+  display:none;
+  font-size:13px;color:var(--green);font-weight:600;
+  align-items:center;gap:6px;
+}
+.ref-saved.show{display:flex}
+
+/* restart */
+.restart-card{
+  background:var(--black);
+  border-radius:var(--r);
+  padding:20px 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;
+}
+.restart-left{}
+.restart-title{font-size:15px;font-weight:800;color:var(--white);margin-bottom:3px}
+.restart-desc{font-size:13px;color:#777}
+.btn-restart{
+  padding:10px 22px;
+  background:var(--yellow);color:var(--black);
+  font-size:13px;font-weight:800;
+  border:none;border-radius:var(--r-sm);
+  cursor:pointer;transition:all .18s;
+  white-space:nowrap;flex-shrink:0;
+}
+.btn-restart:hover{background:#f0d800;transform:translateY(-1px)}
+
+/* result section titles */
+.result-section-title{
+  font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--gray-400);margin-bottom:10px;
+  padding-bottom:6px;border-bottom:1.5px solid var(--gray-200);
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <span class="nav-wordmark">Nexford University</span>
+    <div class="nav-sep"></div>
+    <span class="nav-course">MKT3252 · Marketing Channels, Tactics &amp; Management</span>
+  </div>
+  <span class="nav-badge">Section 3</span>
+</nav>
+
+<!-- HERO STRIP -->
+<div class="hero-strip">
+  <div class="hs-left">
+    <div class="hs-eyebrow">Interactive Activity</div>
+    <div class="hs-title">Channel Mix <em>Builder</em></div>
+    <div class="hs-desc">Choose a business scenario, pick a distribution approach, then select four channels. See how well your mix fits the buyer type.</div>
+  </div>
+  <div class="hs-right">
+    <div class="hs-stat">
+      <div class="hs-stat-num">3</div>
+      <div class="hs-stat-label">decisions to make</div>
+    </div>
+    <div class="hs-stat">
+      <div class="hs-stat-num">14</div>
+      <div class="hs-stat-label">channels to choose from</div>
+    </div>
+  </div>
+</div>
+
+<!-- WORKSPACE -->
+<div class="workspace">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+
+    <!-- Step 1: Scenario -->
+    <div class="card" id="card-scenario">
+      <div class="card-head">
+        <div class="card-step" id="step1-dot">1</div>
+        <span class="card-head-label">Choose a scenario</span>
+      </div>
+      <div class="card-body">
+        <div class="sc-opt" onclick="selectScenario('A',this)">
+          <div class="sc-radio"></div>
+          <div>
+            <div class="sc-opt-title">🥤 Consumer beverage brand</div>
+            <div class="sc-opt-desc">Launching a new flavored drink to individual consumers</div>
+          </div>
+        </div>
+        <div class="sc-opt" onclick="selectScenario('B',this)">
+          <div class="sc-radio"></div>
+          <div>
+            <div class="sc-opt-title">🏗️ Heavy equipment manufacturer</div>
+            <div class="sc-opt-desc">Selling industrial machinery to construction companies</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Distribution -->
+    <div class="card" id="card-dist">
+      <div class="card-head">
+        <div class="card-step" id="step2-dot">2</div>
+        <span class="card-head-label">Distribution approach</span>
+      </div>
+      <div class="card-body">
+        <div class="dist-opts">
+          <div class="dist-opt" onclick="selectDist('intensive',this)">
+            <div class="dist-dot"></div>
+            <div>
+              <div class="dist-opt-name">Intensive</div>
+              <div class="dist-opt-hint">Maximum availability, everywhere buyers are</div>
+            </div>
+          </div>
+          <div class="dist-opt" onclick="selectDist('selective',this)">
+            <div class="dist-dot"></div>
+            <div>
+              <div class="dist-opt-name">Selective</div>
+              <div class="dist-opt-hint">Specific channels, expertise or support needed</div>
+            </div>
+          </div>
+          <div class="dist-opt" onclick="selectDist('exclusive',this)">
+            <div class="dist-dot"></div>
+            <div>
+              <div class="dist-opt-name">Exclusive</div>
+              <div class="dist-opt-hint">Specialist relationships, deeper engagement</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Mix Tray -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-step" id="step3-dot">3</div>
+        <span class="card-head-label">Your channel mix</span>
+        <div style="margin-left:auto">
+          <span class="mix-count-num" id="mix-count">0 / 4</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="mix-slots" id="mix-slots">
+          <div class="mix-slot" id="slot-0">Channel 1</div>
+          <div class="mix-slot" id="slot-1">Channel 2</div>
+          <div class="mix-slot" id="slot-2">Channel 3</div>
+          <div class="mix-slot" id="slot-3">Channel 4</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div>
+      <button class="btn-submit" id="btn-submit" disabled onclick="showResults()">
+        Analyse My Mix →
+      </button>
+      <div class="submit-hint" id="submit-hint">Complete all three steps to continue</div>
+    </div>
+
+  </aside>
+
+  <!-- ── MAIN AREA ── -->
+  <div class="main-area">
+
+    <!-- Instruction strip -->
+    <div class="instr-strip">
+      <div class="instr-icon">💡</div>
+      <div class="instr-text">
+        <strong>Select exactly 4 channels</strong> from the grid below to build your channel mix. Think about who the buyer is, how they make decisions, and what kind of information earns their trust. Channels that do not suit your scenario will still be available — your feedback will explain why they work or don't.
+      </div>
+    </div>
+
+    <!-- B2C Channels -->
+    <div class="ch-section">
+      <div class="ch-section-head">
+        <span class="ch-section-badge badge-b2c">B2C Channels</span>
+        <span class="ch-section-title">Reach, discovery &amp; conversion</span>
+        <span class="ch-section-desc">Typically for individual buyers</span>
+      </div>
+      <div class="ch-grid">
+        <div class="ch-tile" data-ch="Social media" data-type="b2c" onclick="toggleChannel(this)">
+          <span class="ch-tile-icon">📱</span>
+          <div class="ch-tile-name">Social Media</div>
+          <div class="ch-tile-check">✓</div>
+        </div>
+        <div class="ch-tile" data-ch="Search engines" data-type="b2c" onclick="toggleChannel(this)">
+          <span class="ch-tile-icon">🔍</span>
+          <div class="ch-tile-name">Search Engines</div>
+          <div class="ch-tile-check">✓</div>
+        </div>
+        <div class="ch-tile" data-ch="E-commerce platform" data-type="b2c" onclick="toggleChannel(this)">
+          <span class="ch-tile-icon">🛒</span>
+          <div class="ch-tile-name">E-commerce Platform</div>
+          <div class="ch-tile-check">✓</div>
+        </div>
+        <div class="ch-tile" data-ch="Online marketplaces" data-type="b2c" onclick="toggleChannel(this)">
+          <span class="ch-tile-icon">🏪</span>
+          <div class="ch-tile-name">Online Marketplaces</div>
+          <div class="ch-tile-check">✓</div>
+        </div>
+        <div class="ch-tile" data-ch="Retail stores" data-type="b2c" onclick="toggleChannel(this)">
+          <span class="ch-tile-icon">🏬</span>
+          <div class="ch-tile-name">Retail Stores</div>
+          <div class="ch-tile-check">✓</div>
+        </div>
+        <div class="ch-tile" data-ch="Customer reviews" data-type="b2c" onclick="toggleChannel(this)">
+          <span class="ch-tile-icon">⭐</span>
+          <div class="ch-tile-name">Customer Reviews</div>
+          <div class="ch-tile-check">✓</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B2B Channels -->
+    <div class="ch-section">
+      <div class="ch-section-head">
+        <span class="ch-section-badge badge-b2b">B2B Channels</span>
+        <span class="ch-section-title">Education, trust &amp; relationship</span>
+        <span class="ch-section-desc">Typically for business buyers</span>
+      </div>
+      <div class="ch-grid">
+        <div class="ch-tile" data-ch="Webinars" data-type="b2b" onclick="toggleChannel(this)">
+          <span class="ch-tile-icon">🎙️</span>
+          <div class="ch-tile-name">Webinars</div>
+          <div class="ch-tile-check">✓</div>
+        </div>
+        <div class="ch-tile" data-ch="Trade events" data-type="b2b" onclick="toggleChannel(this)">
+          <span class="ch-tile-icon">🤝</span>
+          <div class="ch-tile-name">Trade Events</div>
+          <div class="ch-tile-check">✓</div>
+        </div>
+        <div class="ch-tile" data-ch="Partner networks" data-type="b2b" onclick="toggleChannel(this)">
+          <span class="ch-tile-icon">🔗</span>
+          <div class="ch-tile-name">Partner Networks</div>
+          <div class="ch-tile-check">✓</div>
+        </div>
+        <div class="ch-tile" data-ch="LinkedIn" data-type="b2b" onclick="toggleChannel(this)">
+          <span class="ch-tile-icon">💼</span>
+          <div class="ch-tile-name">LinkedIn</div>
+          <div class="ch-tile-check">✓</div>
+        </div>
+        <div class="ch-tile" data-ch="Direct sales interactions" data-type="b2b" onclick="toggleChannel(this)">
+          <span class="ch-tile-icon">📞</span>
+          <div class="ch-tile-name">Direct Sales Interactions</div>
+          <div class="ch-tile-check">✓</div>
+        </div>
+        <div class="ch-tile" data-ch="Product demonstrations" data-type="b2b" onclick="toggleChannel(this)">
+          <span class="ch-tile-icon">🖥️</span>
+          <div class="ch-tile-name">Product Demonstrations</div>
+          <div class="ch-tile-check">✓</div>
+        </div>
+        <div class="ch-tile" data-ch="Whitepapers" data-type="b2b" onclick="toggleChannel(this)">
+          <span class="ch-tile-icon">📄</span>
+          <div class="ch-tile-name">Whitepapers</div>
+          <div class="ch-tile-check">✓</div>
+        </div>
+        <div class="ch-tile" data-ch="Sales consultations" data-type="b2b" onclick="toggleChannel(this)">
+          <span class="ch-tile-icon">🧑‍💼</span>
+          <div class="ch-tile-name">Sales Consultations</div>
+          <div class="ch-tile-check">✓</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Panel -->
+    <div class="results-panel" id="results-panel">
+
+      <!-- Header feedback -->
+      <div class="result-header" id="result-header">
+        <div class="rh-badge" id="rh-badge"></div>
+        <div class="rh-content">
+          <div class="rh-verdict" id="rh-verdict"></div>
+          <div class="rh-body" id="rh-body"></div>
+        </div>
+      </div>
+
+      <!-- Breakdown cards -->
+      <div>
+        <div class="result-section-title">Breakdown</div>
+        <div class="breakdown-grid">
+          <div class="breakdown-card bc-dist">
+            <span class="bc-icon">🚚</span>
+            <div class="bc-label">Distribution approach</div>
+            <div class="bc-value" id="bd-dist-value"></div>
+            <div class="bc-note" id="bd-dist-note"></div>
+          </div>
+          <div class="breakdown-card bc-mix">
+            <span class="bc-icon">📊</span>
+            <div class="bc-label">Channel alignment</div>
+            <div class="bc-value" id="bd-mix-value"></div>
+            <div class="bc-note" id="bd-mix-note"></div>
+          </div>
+          <div class="breakdown-card bc-funnel">
+            <span class="bc-icon">🔽</span>
+            <div class="bc-label">Funnel coverage</div>
+            <div class="bc-value" id="bd-funnel-value"></div>
+            <div class="bc-note" id="bd-funnel-note"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-channel evaluation -->
+      <div>
+        <div class="result-section-title">Channel-by-channel evaluation</div>
+        <div class="eval-table">
+          <div class="eval-head">
+            <span>Channel</span>
+            <span>Buyer fit</span>
+            <span>Journey stage</span>
+            <span>Role</span>
+          </div>
+          <div id="eval-rows"></div>
+        </div>
+      </div>
+
+      <!-- Reflection -->
+      <div class="reflection-card">
+        <div class="ref-head">
+          <div class="ref-icon">🧠</div>
+          <div class="ref-label">Reflect on your mix</div>
+        </div>
+        <div class="ref-prompt">Which channel in your mix is most important — and what role does it play in the buyer journey? Consider awareness, consideration, and purchase.</div>
+        <textarea id="ref-input" placeholder="Type your reflection here…"></textarea>
+        <div class="ref-actions">
+          <button class="btn-save" onclick="saveReflection()">Save Reflection</button>
+          <div class="ref-saved" id="ref-saved">✓ Saved — strong channel strategies always start with the buyer, not the channel.</div>
+        </div>
+      </div>
+
+      <!-- Restart -->
+      <div class="restart-card">
+        <div class="restart-left">
+          <div class="restart-title">Try the other scenario</div>
+          <div class="restart-desc">Reset and build a channel mix for a completely different buyer type.</div>
+        </div>
+        <button class="btn-restart" onclick="restart()">Start over →</button>
+      </div>
+
+    </div><!-- /results-panel -->
+
+  </div><!-- /main-area -->
+</div><!-- /workspace -->
+
+<script>
+// ── STATE ──
+const state = { scenario:null, dist:null, channels:[] };
+
+// ── CHANNEL DATA: fit by scenario, funnel stage, and role ──
+const channelData = {
+  A: {  // B2C beverage
+    'Social media':          { fit:'strong', stage:'Awareness',     role:'Builds brand visibility and product discovery' },
+    'Search engines':        { fit:'strong', stage:'Consideration', role:'Captures active interest and comparisons' },
+    'E-commerce platform':   { fit:'strong', stage:'Purchase',      role:'Creates a frictionless buying path' },
+    'Online marketplaces':   { fit:'strong', stage:'Purchase',      role:'Reaches buyers where they already shop' },
+    'Retail stores':         { fit:'strong', stage:'Purchase',      role:'Provides in-store visibility and impulse purchase' },
+    'Customer reviews':      { fit:'strong', stage:'Consideration', role:'Builds social proof and reduces purchase risk' },
+    'Webinars':              { fit:'weak',   stage:'Consideration', role:'Too slow and complex for a consumer product decision' },
+    'Trade events':          { fit:'weak',   stage:'Awareness',     role:'Reaches industry buyers, not individual consumers' },
+    'Partner networks':      { fit:'weak',   stage:'Awareness',     role:'B2B relationship-building, not suited to consumer goods' },
+    'LinkedIn':              { fit:'weak',   stage:'Awareness',     role:'Professional network — not typical for consumer beverage discovery' },
+    'Direct sales interactions':{ fit:'weak', stage:'Purchase',     role:'Resource-heavy; mismatched to speed of a consumer buy' },
+    'Product demonstrations':{ fit:'ok',     stage:'Consideration', role:'Can work in-store or at events but rarely online for beverages' },
+    'Whitepapers':           { fit:'weak',   stage:'Consideration', role:'Too detailed and B2B-oriented for a consumer product' },
+    'Sales consultations':   { fit:'weak',   stage:'Purchase',      role:'Adds unnecessary friction to a simple consumer purchase' }
+  },
+  B: {  // B2B machinery
+    'Social media':          { fit:'weak',   stage:'Awareness',     role:'Builds general awareness but lacks depth for B2B evaluation' },
+    'Search engines':        { fit:'ok',     stage:'Awareness',     role:'Can drive discovery but not sufficient on its own for B2B' },
+    'E-commerce platform':   { fit:'weak',   stage:'Purchase',      role:'Not suited to complex, high-value B2B transactions' },
+    'Online marketplaces':   { fit:'weak',   stage:'Purchase',      role:'Consumer-oriented; lacks the consultation B2B buyers need' },
+    'Retail stores':         { fit:'weak',   stage:'Purchase',      role:'Not relevant for industrial machinery procurement' },
+    'Customer reviews':      { fit:'ok',     stage:'Consideration', role:'Peer validation helps but needs deeper proof channels alongside it' },
+    'Webinars':              { fit:'strong', stage:'Consideration', role:'Educates multiple stakeholders and positions expertise' },
+    'Trade events':          { fit:'strong', stage:'Awareness',     role:'Reaches the right professionals and builds relationships' },
+    'Partner networks':      { fit:'strong', stage:'Consideration', role:'Provides trusted referral routes into business accounts' },
+    'LinkedIn':              { fit:'strong', stage:'Awareness',     role:'Reaches professional buyers and decision-makers directly' },
+    'Direct sales interactions':{ fit:'strong', stage:'Purchase',   role:'Supports the complex, multi-stakeholder evaluation process' },
+    'Product demonstrations':{ fit:'strong', stage:'Consideration', role:'Proves technical capability and reduces perceived risk' },
+    'Whitepapers':           { fit:'strong', stage:'Consideration', role:'Provides documented depth for procurement and finance teams' },
+    'Sales consultations':   { fit:'strong', stage:'Purchase',      role:'Aligns solution to specific business needs; closes complex deals' }
+  }
+};
+
+const distData = {
+  A: {
+    correct:'intensive',
+    notes:{
+      intensive:'Correct. Intensive distribution places the product wherever consumers are likely to buy — supermarkets, online stores, and marketplaces. This matches a mass-market consumer beverage.',
+      selective:'Partially aligned. Selective distribution is better suited to products that need expert support or consultation before purchase. A consumer beverage generally benefits from wider availability.',
+      exclusive:'Not the best fit. Exclusive distribution limits availability and is suited to specialised, high-support products. A new beverage brand needs broad reach, not restricted access.'
+    }
+  },
+  B: {
+    correct:'selective',
+    notes:{
+      intensive:'Not aligned. Intensive distribution aims for maximum availability, which is not practical or useful for heavy industrial equipment requiring expert consultation and implementation support.',
+      selective:'Correct. Selective distribution matches the B2B buyer\'s need for expertise, ongoing support, and a managed sales process — appropriate for high-value machinery.',
+      exclusive:'Partially aligned. Exclusive distribution could apply to very specialised equipment with deep relationship requirements, but selective is the stronger match for most heavy equipment scenarios.'
+    }
+  }
+};
+
+// ── FUNCTIONS ──
+
+function selectScenario(sc, el) {
+  document.querySelectorAll('.sc-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  state.scenario = sc;
+  document.getElementById('step1-dot').className='card-step done';
+  checkReady();
+}
+
+function selectDist(d, el) {
+  document.querySelectorAll('.dist-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  state.dist = d;
+  document.getElementById('step2-dot').className='card-step done';
+  checkReady();
+}
+
+function toggleChannel(tile) {
+  if (tile.classList.contains('disabled-tile')) return;
+  const ch = tile.dataset.ch;
+  if (tile.classList.contains('selected')) {
+    // deselect
+    tile.classList.remove('selected');
+    state.channels = state.channels.filter(c=>c!==ch);
+  } else {
+    if (state.channels.length >= 4) return;
+    tile.classList.add('selected');
+    state.channels.push(ch);
+  }
+  // disable unselected tiles if at 4
+  document.querySelectorAll('.ch-tile').forEach(t=>{
+    if (!t.classList.contains('selected')) {
+      t.classList.toggle('disabled-tile', state.channels.length>=4);
+    }
+  });
+  updateMixTray();
+  document.getElementById('step3-dot').className = state.channels.length===4 ? 'card-step done' : 'card-step';
+  checkReady();
+}
+
+function updateMixTray() {
+  const count = state.channels.length;
+  document.getElementById('mix-count').textContent = count+' / 4';
+  for (let i=0;i<4;i++) {
+    const slot = document.getElementById('slot-'+i);
+    if (state.channels[i]) {
+      const type = document.querySelector('[data-ch="'+state.channels[i]+'"]').dataset.type;
+      const tagClass = type==='b2c'?'tag-b2c':'tag-b2b';
+      const tagLabel = type==='b2c'?'B2C':'B2B';
+      slot.className='mix-slot filled';
+      slot.innerHTML=`<span>${state.channels[i]}</span><span class="mix-slot-tag ${tagClass}">${tagLabel}</span><button class="mix-slot-x" onclick="removeChannel('${state.channels[i]}',event)">✕</button>`;
+    } else {
+      slot.className='mix-slot';
+      slot.innerHTML='Channel '+(i+1);
+    }
+  }
+}
+
+function removeChannel(ch, e) {
+  e.stopPropagation();
+  const tile = document.querySelector('[data-ch="'+ch+'"]');
+  if (tile) tile.classList.remove('selected');
+  state.channels = state.channels.filter(c=>c!==ch);
+  document.querySelectorAll('.ch-tile').forEach(t=>{
+    if (!t.classList.contains('selected')) t.classList.remove('disabled-tile');
+  });
+  document.getElementById('step3-dot').className='card-step';
+  updateMixTray();
+  checkReady();
+}
+
+function checkReady() {
+  const ready = state.scenario && state.dist && state.channels.length===4;
+  document.getElementById('btn-submit').disabled=!ready;
+  const hints = [];
+  if (!state.scenario) hints.push('choose a scenario');
+  if (!state.dist) hints.push('select a distribution approach');
+  if (state.channels.length<4) hints.push('select '+(4-state.channels.length)+' more channel'+(4-state.channels.length>1?'s':''));
+  document.getElementById('submit-hint').textContent = ready ? 'Ready — click to analyse your mix' : 'Still to do: '+hints.join(', ');
+}
+
+function showResults() {
+  const panel = document.getElementById('results-panel');
+  panel.classList.add('show');
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+
+  // compute scores
+  const cdata = channelData[state.scenario];
+  const strongChannels = state.channels.filter(c=>cdata[c].fit==='strong');
+  const weakChannels   = state.channels.filter(c=>cdata[c].fit==='weak');
+  const okChannels     = state.channels.filter(c=>cdata[c].fit==='ok');
+  const score = strongChannels.length;
+
+  // overall verdict
+  const header = document.getElementById('result-header');
+  const badge  = document.getElementById('rh-badge');
+  const verdict= document.getElementById('rh-verdict');
+  const body   = document.getElementById('rh-body');
+
+  const scName = state.scenario==='A'?'a consumer beverage brand':'a B2B heavy equipment manufacturer';
+  const correctDist = distData[state.scenario].correct;
+  const distCorrect = state.dist===correctDist;
+
+  if (score>=3 && distCorrect) {
+    header.className='result-header good';
+    badge.textContent='✓';
+    verdict.textContent='Strong channel mix — well aligned to the buyer type';
+    body.innerHTML=`Your mix shows ${score} of 4 channels that are a strong fit for <strong>${scName}</strong>, and your distribution choice matches the buyer's need. The channels follow the buyer's actual behaviour — which is the foundation of a strong channel strategy.`;
+  } else if (score>=2 || distCorrect) {
+    header.className='result-header ok';
+    badge.textContent='~';
+    verdict.textContent='Partially aligned — some strong choices, room to improve';
+    body.innerHTML=`Your mix has ${score} of 4 well-matched channels for <strong>${scName}</strong>${distCorrect?', and your distribution choice is correct':''}. A few channels may be better suited to a different buyer type. Review the evaluation below to see which ones and why.`;
+  } else {
+    header.className='result-header off';
+    badge.textContent='✕';
+    verdict.textContent='Mix does not align well with this buyer type';
+    body.innerHTML=`Only ${score} of your 4 channels are a strong fit for <strong>${scName}</strong>. This is a common mistake — copying a channel pattern that works for a different buyer type. <strong>Channel strategy should follow buyer behaviour, not channel popularity.</strong> See the evaluation below for guidance.`;
+  }
+
+  // Distribution breakdown
+  const distInfo = distData[state.scenario];
+  document.getElementById('bd-dist-value').textContent =
+    state.dist.charAt(0).toUpperCase()+state.dist.slice(1)+' distribution';
+  document.getElementById('bd-dist-note').textContent = distInfo.notes[state.dist];
+
+  // Mix alignment
+  document.getElementById('bd-mix-value').textContent = score+' / 4 channels aligned';
+  if (weakChannels.length>0) {
+    document.getElementById('bd-mix-note').textContent =
+      weakChannels.length+' channel'+(weakChannels.length>1?'s are':' is')+' better suited to a different buyer type: '+weakChannels.join(', ')+'.';
+  } else {
+    document.getElementById('bd-mix-note').textContent = 'All selected channels suit the buyer type.';
+  }
+
+  // Funnel coverage
+  const stages = state.channels.map(c=>cdata[c].stage);
+  const hasAwareness    = stages.some(s=>s==='Awareness');
+  const hasConsideration= stages.some(s=>s==='Consideration');
+  const hasPurchase     = stages.some(s=>s==='Purchase');
+  const covered = [hasAwareness&&'Awareness',hasConsideration&&'Consideration',hasPurchase&&'Purchase'].filter(Boolean);
+  const missing  = ['Awareness','Consideration','Purchase'].filter(s=>!covered.includes(s));
+
+  document.getElementById('bd-funnel-value').textContent = covered.length+' of 3 stages covered';
+  document.getElementById('bd-funnel-note').textContent =
+    covered.length===3
+      ? 'Your mix touches awareness, consideration, and purchase — good funnel coverage.'
+      : 'Missing funnel stage'+(missing.length>1?'s':'')+': '+missing.join(', ')+'. A strong mix supports the full buyer journey.';
+
+  // Per-channel evaluation
+  const rows = document.getElementById('eval-rows');
+  rows.innerHTML='';
+  state.channels.forEach(ch=>{
+    const d=cdata[ch];
+    const dotClass = d.fit==='strong'?'dot-good':d.fit==='ok'?'dot-ok':'dot-off';
+    const pillClass = d.fit==='strong'?'fit-strong':d.fit==='ok'?'fit-ok':'fit-weak';
+    const pillLabel = d.fit==='strong'?'Strong fit':d.fit==='ok'?'Partial fit':'Weak fit';
+    rows.innerHTML+=`
+      <div class="eval-row">
+        <span class="er-name"><span class="dot ${dotClass}"></span>${ch}</span>
+        <span class="er-fit"><span class="fit-pill ${pillClass}">${pillLabel}</span></span>
+        <span class="er-stage" style="font-size:12px;color:var(--gray-600)">${d.stage}</span>
+        <span class="er-role" style="font-size:12px;color:var(--gray-600)">${d.role}</span>
+      </div>`;
+  });
+
+  // reset reflection
+  document.getElementById('ref-input').value='';
+  document.getElementById('ref-input').disabled=false;
+  document.getElementById('ref-saved').classList.remove('show');
+}
+
+function saveReflection() {
+  const val=document.getElementById('ref-input').value.trim();
+  if(!val){document.getElementById('ref-input').focus();return;}
+  document.getElementById('ref-saved').classList.add('show');
+  document.getElementById('ref-input').disabled=true;
+}
+
+function restart() {
+  state.scenario=null; state.dist=null; state.channels=[];
+  document.querySelectorAll('.sc-opt').forEach(o=>o.classList.remove('selected'));
+  document.querySelectorAll('.dist-opt').forEach(o=>o.classList.remove('selected'));
+  document.querySelectorAll('.ch-tile').forEach(t=>{t.classList.remove('selected','disabled-tile');});
+  ['step1-dot','step2-dot','step3-dot'].forEach(id=>{
+    document.getElementById(id).className='card-step';
+  });
+  updateMixTray();
+  document.getElementById('mix-count').textContent='0 / 4';
+  document.getElementById('btn-submit').disabled=true;
+  document.getElementById('results-panel').classList.remove('show');
+  checkReady();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// init
+checkReady();
+updateMixTray();
+</script>
+</body>
+</html>
